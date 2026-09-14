@@ -335,7 +335,7 @@ const MIN_DIM = 768;
 // FLUX's OpenAI-compatible Image API both use). Same underlying account
 // (aif-studioai-prod-eus-01), different documented hostname for this one
 // route.
-const FLUX_BFL_HOST = 'https://aif-studioai-prod-eus-01.api.cognitive.microsoft.com';
+const FLUX_BFL_HOST = 'https://aif-studioai-prod-eus-01.cognitiveservices.azure.com';
 const FLUX_API_VERSION = 'preview';
 
 // Deployment names as recorded in the studio-foundry repo's deployment
@@ -1124,6 +1124,12 @@ async function getAccessToken() {
   }
 }
 
+// Note: the BFL/FLUX2 provider route also rejects Entra bearer auth with 401
+// PermissionDenied (confirmed 2026-09-14), same as flux-kontext already
+// anticipated. generateFlux2WithRetry() below falls back to the existing
+// getFluxApiKey()/cachedFluxApiKey (defined further down, function
+// declarations are hoisted) rather than duplicating that cache and fetch.
+
 /**
  * Returns a bearer token from tokenState, transparently re-shelling
  * `az account get-access-token` when the cached one is missing or older
@@ -1254,9 +1260,9 @@ async function generateImage(job, tokenState) {
  * the first place to add one (mirroring generateFluxKontextWithRetry's
  * api-key fallback below).
  */
-async function callFlux2Generations({ host, deploymentName, prompt, width, height, token, refPaths }) {
+async function callFlux2Generations({ host, deploymentName, prompt, width, height, token, apiKey, refPaths }) {
   const body = {
-    model: 'FLUX.2-pro',
+    model: 'flux-2-pro',
     prompt,
     width,
     height,
@@ -1267,9 +1273,14 @@ async function callFlux2Generations({ host, deploymentName, prompt, width, heigh
     const field = i === 0 ? 'input_image' : `input_image_${i + 1}`;
     body[field] = buf.toString('base64');
   }
+  // The BFL provider route rejects Entra bearer auth (401 PermissionDenied);
+  // prefer the Cognitive Services account key via api-key when available.
+  const headers = apiKey
+    ? { 'api-key': apiKey, 'Content-Type': 'application/json' }
+    : { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   return fetch(`${host}/providers/blackforestlabs/v1/${deploymentName}?api-version=${FLUX_API_VERSION}`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(body),
   });
 }
@@ -1278,8 +1289,10 @@ async function generateFlux2WithRetry({ job, tokenState }) {
   const host = FLUX_BFL_HOST;
   let lastErr = null;
   let tokenRefreshRetries = 0;
+  let useApiKey = false;
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    const token = await ensureFreshToken(tokenState);
+    const token = useApiKey ? null : await ensureFreshToken(tokenState);
+    const apiKey = useApiKey ? await getFluxApiKey() : null;
     let res;
     try {
       res = await callFlux2Generations({
@@ -1289,6 +1302,7 @@ async function generateFlux2WithRetry({ job, tokenState }) {
         width: job.width,
         height: job.height,
         token,
+        apiKey,
         refPaths: job.refPaths,
       });
     } catch (networkErr) {
@@ -1301,6 +1315,14 @@ async function generateFlux2WithRetry({ job, tokenState }) {
     if (res.ok) return { json: await res.json(), host };
 
     const bodyText = await res.text().catch(() => '');
+
+    if (res.status === 401 && !useApiKey && /PermissionDenied/i.test(bodyText)) {
+      console.warn(`  [warn] 401 PermissionDenied on ${host} (flux2) under Entra bearer auth; falling back to the studio-foundry-flux-image-key API key and retrying.`);
+      useApiKey = true;
+      lastErr = new Error(`${res.status} on ${host}: ${bodyText}`);
+      attempt--;
+      continue;
+    }
 
     if (res.status === 401 && tokenRefreshRetries < MAX_TOKEN_REFRESH_RETRIES) {
       tokenRefreshRetries++;
