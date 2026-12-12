@@ -63,7 +63,7 @@
 //
 // FLUX backend (Phase 4, added 2026-07-12):
 //
-//   FLUX is deployed on the same foundry (aif-studioai-prod-eus-01) as a
+//   FLUX is deployed on the same foundry (aif-studioai-prod-eus2-02) as a
 //   selectable backend alongside MAI-Image-2.5, via --model. mai stays the
 //   default and every existing story/cover/scene/marketing flow is unchanged
 //   when --model is omitted or passed as "mai".
@@ -319,8 +319,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 // ---- Confirmed recipe (ai/verification/deployment-verification.md, ADR-0002) ----
 
-const PRIMARY_HOST = 'https://aif-studioai-prod-eus-01.services.ai.azure.com';
-const FALLBACK_HOST = 'https://aif-studioai-prod-eus-01.cognitiveservices.azure.com';
+const PRIMARY_HOST = 'https://aif-studioai-prod-eus2-02.services.ai.azure.com';
+const FALLBACK_HOST = 'https://aif-studioai-prod-eus2-02.cognitiveservices.azure.com';
 const MODEL = 'mai-image-25';
 const TOKEN_RESOURCE = 'https://cognitiveservices.azure.com';
 const MAX_PIXELS = 1_048_576;
@@ -333,9 +333,9 @@ const MIN_DIM = 768;
 // hostname, per Microsoft Learn's own FLUX doc examples (distinct from
 // PRIMARY_HOST above, which is the newer services.ai.azure.com host MAI and
 // FLUX's OpenAI-compatible Image API both use). Same underlying account
-// (aif-studioai-prod-eus-01), different documented hostname for this one
+// (aif-studioai-prod-eus2-02), different documented hostname for this one
 // route.
-const FLUX_BFL_HOST = 'https://aif-studioai-prod-eus-01.cognitiveservices.azure.com';
+const FLUX_BFL_HOST = 'https://aif-studioai-prod-eus2-02.cognitiveservices.azure.com';
 const FLUX_API_VERSION = 'preview';
 
 // Deployment names as recorded in the studio-foundry repo's deployment

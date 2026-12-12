@@ -6,7 +6,7 @@ None of these run in the Astro build; they are invoked manually.
 ## mai-image.mjs
 
 Illustration generator for the Gunner content-production run. Calls the
-already-deployed Azure AI Foundry models on `aif-studioai-prod-eus-01`
+already-deployed Azure AI Foundry models on `aif-studioai-prod-eus2-02`
 (studio-foundry, This Is My Demo - MVP Subscription, East US) and writes
 cover, scene, and marketing/branding art under `public/images/`. As of Phase
 4 (2026-07-12) the tool supports three selectable image backends via
@@ -67,7 +67,7 @@ and an estimated cost. It never calls the network.
 - `flux2`: `{host}/providers/blackforestlabs/v1/flux-2-pro?api-version=preview`
   (BFL provider-specific API - the documented route for FLUX.2's
   multi-reference conditioning; a different host,
-  `aif-studioai-prod-eus-01.api.cognitive.microsoft.com`, than mai/flux-kontext
+  `aif-studioai-prod-eus2-02.api.cognitive.microsoft.com`, than mai/flux-kontext
   use, per Microsoft Learn's own FLUX examples).
 - `flux-kontext`: `{host}/openai/deployments/flux-1-kontext-pro/images/generations`
   or `.../images/edits` (the OpenAI-compatible Image API, same
