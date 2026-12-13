@@ -26,7 +26,7 @@ type Props = {
 
 const { href } = Astro.url;
 const { story, prevStory, nextStory } = Astro.props;
-const { title, subtitle, eraLabel, description, seo } = story.data;
+const { title, subtitle, eraLabel, description, seo, coverImage } = story.data;
 const { Content } = await render(story);
 ---
 
@@ -38,6 +38,17 @@ const { Content } = await render(story);
     showHeader={false}
 >
     <article class="mb-16 sm:mb-24">
+        {coverImage && (
+            <figure class="mb-8 sm:mb-10">
+                <img
+                    src={coverImage}
+                    alt={`Cover illustration for ${title}`}
+                    class="aspect-[3/2] w-full rounded-xl object-cover"
+                    loading="eager"
+                    decoding="async"
+                />
+            </figure>
+        )}
         <header class="mb-10 sm:mb-12">
             <div class="mb-3 flex flex-wrap items-center gap-3">
                 <span class="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{eraLabel}</span>
