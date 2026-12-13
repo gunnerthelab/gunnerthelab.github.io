@@ -4,13 +4,20 @@ export function sortItemsByDateDesc(itemA: CollectionEntry<'stories'>, itemB: Co
     return new Date(itemB.data.publishDate).getTime() - new Date(itemA.data.publishDate).getTime();
 }
 
+// Release order (the order stories came out). Falls back to the old number fields.
 export function sortStoriesByOrder(itemA: CollectionEntry<'stories'>, itemB: CollectionEntry<'stories'>) {
-    return (itemA.data.order ?? itemA.data.storyNumber) - (itemB.data.order ?? itemB.data.storyNumber);
+    const a = itemA.data.releaseOrder ?? itemA.data.order ?? itemA.data.storyNumber;
+    const b = itemB.data.releaseOrder ?? itemB.data.order ?? itemB.data.storyNumber;
+    return a - b;
 }
 
 // In-world chronological order ("read in order"). Stories without a timeframe sort to the
 // end, then fall back to authoring order (storyNumber) so ties stay stable.
 export function sortStoriesByTimeframe(itemA: CollectionEntry<'stories'>, itemB: CollectionEntry<'stories'>) {
+    // Preferred: the explicit timeline position.
+    const ta = itemA.data.timelineOrder;
+    const tb = itemB.data.timelineOrder;
+    if (ta !== undefined && tb !== undefined) return ta - tb;
     const a = itemA.data.timeframe ?? '9999';
     const b = itemB.data.timeframe ?? '9999';
     if (a !== b) return a.localeCompare(b);

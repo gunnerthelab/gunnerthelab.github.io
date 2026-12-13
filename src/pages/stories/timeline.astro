@@ -39,7 +39,8 @@ const stories = (await getCollection('stories', ({ data }) => !data.draft)).sort
                     class="story-item"
                     data-timeframe={story.data.timeframe ?? '9999'}
                     data-publish={story.data.publishDate.toISOString()}
-                    data-order={story.data.storyNumber}
+                    data-order={story.data.releaseOrder ?? story.data.storyNumber}
+                    data-timeline={story.data.timelineOrder ?? ''}
                 >
                     <div class="pt-6 sm:pt-8">
                         <span class="timeframe-label font-serif text-xs tracking-wide text-gray uppercase">
@@ -64,7 +65,10 @@ const stories = (await getCollection('stories', ({ data }) => !data.draft)).sort
             items.sort((a, b) => {
                 if (mode === 'released') {
                     // Newest release first.
-                    return (b.dataset.publish || '').localeCompare(a.dataset.publish || '');
+                    return Number(b.dataset.order) - Number(a.dataset.order);
+                }
+                if (a.dataset.timeline && b.dataset.timeline) {
+                    return Number(a.dataset.timeline) - Number(b.dataset.timeline);
                 }
                 // Chronological: earliest story-world date first, ties by authoring order.
                 const t = (a.dataset.timeframe || '9999').localeCompare(b.dataset.timeframe || '9999');

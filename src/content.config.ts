@@ -21,6 +21,12 @@ const stories = defineCollection({
         z.object({
             title: z.string(),
             storyNumber: z.number(),
+            // Permanent story ID (S001...). Never changes, never reused.
+            id: z.string().optional(),
+            // Order the story was released. Frozen once released.
+            releaseOrder: z.number().optional(),
+            // Place on the family timeline, in steps of 100. The only order that may move.
+            timelineOrder: z.number().optional(),
             subtitle: z.string().optional(),
             era: z.enum([
                 'the-beginning',
