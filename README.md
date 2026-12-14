@@ -54,4 +54,4 @@ public/               # Static assets (CNAME, favicon, images — covers/stories
 
 ## License
 
-Story content is copyright. Theme based on Dante ([GPL-3.0](LICENSE)).
+Stories and illustrations are copyright, all rights reserved (see [LICENSE](LICENSE) and the site copyright page). Website code is based on the Dante theme and licensed under [GPL-3.0](LICENSE-CODE-GPL-3.0).
